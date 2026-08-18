@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Organização Financeira</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="app-header">
+  <div class="app-header-top">
+    <h1>💸 Organização Financeira</h1>
+    <div class="header-actions">
+      <button id="btn-export" class="btn btn-ghost" title="Exportar backup (.json)">⬇️ Exportar</button>
+      <label class="btn btn-ghost" title="Importar backup (.json)">
+        ⬆️ Importar
+        <input type="file" id="input-import" accept="application/json" hidden>
+      </label>
+      <button id="btn-reset" class="btn btn-ghost" title="Restaurar dados iniciais de exemplo">↺ Restaurar exemplo</button>
+    </div>
+  </div>
+  <div id="alerts-bar" class="alerts-bar"></div>
+</header>
+
+<nav class="tabbar" id="tabbar">
+  <button class="tab-btn active" data-tab="dashboard">🏠<span>Painel</span></button>
+  <button class="tab-btn" data-tab="receitas">💰<span>Receitas</span></button>
+  <button class="tab-btn" data-tab="contas">🧾<span>Contas</span></button>
+  <button class="tab-btn" data-tab="metas">🎯<span>Metas</span></button>
+  <button class="tab-btn" data-tab="timeline">📅<span>Linha do Tempo</span></button>
+</nav>
+
+<main id="main-content">
+
+  <section id="tab-dashboard" class="tab-panel active">
+    <div id="dashboard-cards" class="cards-row"></div>
+    <div class="panel">
+      <h2>Saldo livre por mês</h2>
+      <div id="chart-container" class="chart-container"></div>
+    </div>
+    <div class="panel">
+      <h2>Metas</h2>
+      <div id="dashboard-goals" class="goals-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-receitas" class="tab-panel">
+    <div class="panel">
+      <h2>Nova receita</h2>
+      <form id="form-income" class="form-grid">
+        <label>Descrição
+          <input type="text" name="descricao" required placeholder="Ex: Salário, Freela...">
+        </label>
+        <label>Valor (R$)
+          <input type="number" name="valor" step="0.01" min="0" required placeholder="0,00">
+        </label>
+        <label>Data prevista
+          <input type="date" name="data" required>
+        </label>
+        <label>Tipo
+          <select name="tipoRecebimento">
+            <option value="unica">Receita única</option>
+            <option value="parcelada">Parcelada (várias entradas mensais)</option>
+          </select>
+        </label>
+        <label class="only-parcelada">Número de parcelas
+          <input type="number" name="quantidade" min="2" value="2">
+        </label>
+        <label class="checkbox-line">
+          <input type="checkbox" name="recebido">
+          Já recebida
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Adicionar receita</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Receitas cadastradas</h2>
+      <div id="income-list" class="items-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-contas" class="tab-panel">
+    <div class="panel">
+      <h2>Nova conta</h2>
+      <form id="form-bill" class="form-grid">
+        <label>Tipo
+          <select name="tipo">
+            <option value="fatura">Fatura de Cartão</option>
+            <option value="assinatura">Assinatura</option>
+            <option value="emprestimo">Empréstimo</option>
+            <option value="outro">Outro</option>
+          </select>
+        </label>
+        <label>Descrição
+          <input type="text" name="descricao" required placeholder="Ex: Fatura Nubank, Netflix...">
+        </label>
+        <label>Valor (R$)
+          <input type="number" name="valor" step="0.01" min="0" required placeholder="0,00">
+        </label>
+        <label>Data de vencimento
+          <input type="date" name="vencimento" required>
+        </label>
+        <label class="only-fatura">Data de fechamento
+          <input type="date" name="fechamento">
+        </label>
+        <label>Recorrência
+          <select name="recorrencia">
+            <option value="unica">Conta única</option>
+            <option value="parcelada">Parcelada</option>
+            <option value="recorrente">Recorrente (mensal, sem fim definido)</option>
+          </select>
+        </label>
+        <label class="only-parcelada-conta">Parcela inicial
+          <input type="number" name="parcelaInicial" min="1" value="1">
+        </label>
+        <label class="only-parcelada-conta">Total de parcelas
+          <input type="number" name="parcelaTotal" min="1" value="2">
+        </label>
+        <label class="only-recorrente-conta">Gerar quantos meses?
+          <input type="number" name="quantidadeMeses" min="1" value="12">
+        </label>
+        <label class="checkbox-line">
+          <input type="checkbox" name="contarNoTotal" checked>
+          Contar no total mensal (desmarque se já incluso em outra conta, ex: fatura do cartão)
+        </label>
+        <label class="full-width">Observação (opcional)
+          <textarea name="observacao" rows="2"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Adicionar conta</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Contas cadastradas</h2>
+      <div class="filter-row" id="bill-filters"></div>
+      <div id="bill-list" class="items-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-metas" class="tab-panel">
+    <div class="panel">
+      <h2>Nova meta</h2>
+      <form id="form-goal" class="form-grid">
+        <label>Nome
+          <input type="text" name="nome" required placeholder="Ex: Viagem, iPad...">
+        </label>
+        <label>Valor alvo (R$)
+          <input type="number" name="valorAlvo" step="0.01" min="0" required placeholder="0,00">
+        </label>
+        <label>Valor de entrada / trade-in (R$)
+          <input type="number" name="entradaValor" step="0.01" min="0" value="0">
+        </label>
+        <label>Data desejada (opcional)
+          <input type="date" name="dataDesejada">
+        </label>
+        <label>Mês para reservar (opcional)
+          <input type="month" name="mesAlvo">
+        </label>
+        <label>Prioridade
+          <select name="prioridade">
+            <option value="alta">Alta</option>
+            <option value="media">Média</option>
+            <option value="baixa">Baixa</option>
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="planejada">Planejada</option>
+            <option value="andamento">Em andamento</option>
+            <option value="concluida">Concluída</option>
+          </select>
+        </label>
+        <label class="full-width">Observação (opcional)
+          <textarea name="observacao" rows="2"></textarea>
+        </label>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Adicionar meta</button>
+        </div>
+      </form>
+    </div>
+    <div class="panel">
+      <h2>Metas cadastradas</h2>
+      <div id="goal-list" class="goals-list"></div>
+    </div>
+  </section>
+
+  <section id="tab-timeline" class="tab-panel">
+    <div class="panel">
+      <h2>Linha do tempo mensal</h2>
+      <p class="hint">Use o seletor em cada meta para alocá-la em um mês (ou em desktop, arraste o card para a coluna desejada). Os valores são recalculados automaticamente.</p>
+      <div id="timeline-unallocated" class="unallocated-zone"></div>
+      <div id="timeline-container" class="timeline-container"></div>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script src="js/utils.js?v=1"></script>
+<script src="js/storage.js?v=1"></script>
+<script src="js/finance.js?v=1"></script>
+<script src="js/app.js?v=1"></script>
+</body>
+</html>
